@@ -18,6 +18,10 @@ const eventSchema = new mongoose.Schema(
       min: 2,
       max: 100
     },
+    organizer:{
+      type:mongoose.Schema.Types.ObjectId,
+      ref: 'User'
+    },
     isPublic:{
         type:Boolean,
         default: true
