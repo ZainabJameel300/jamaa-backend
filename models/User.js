@@ -7,11 +7,63 @@ const userSchema = new mongoose.Schema(
       required: true,
       unique: true,
       trim: true,
-      lowercase:true
+      lowercase: true
     },
     hashedPassword: {
       type: String,
       required: true
+    },
+    FullName: {
+      type: String,
+      required: true,
+    },
+    email: {
+      type: String,
+      required: true,
+      unique: true,
+      trim: true,
+      lowercase: true
+    },
+    role: {
+      type: String,
+      enum: ['user', 'admin', 'organizer'],
+      default: 'user'
+    },
+    bio: {
+      type: String,
+      default: ''
+    },
+    avatar: {
+      type: String,
+      default: ''
+    },
+    personality: {
+      type: mongoose.Schema.Types.ObjectId,
+      ref: 'Personality'
+    },
+    adventurous: {
+      type: Number,
+      min: 0,
+      max: 100,
+      default: 50
+    },
+    social: {
+      type: Number,
+      min: 0,
+      max: 100,
+      default: 50
+    },
+    creative: {
+      type: Number,
+      min: 0,
+      max: 100,
+      default: 50
+    },
+    energetic: {
+      type: Number,
+      min: 0,
+      max: 100,
+      default: 50
     },
   },
   { timestamps: true },
