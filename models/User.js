@@ -15,12 +15,12 @@ const userSchema = new mongoose.Schema(
     },
     FullName: {
       type: String,
-      required: true,
+      // required: true,
     },
     email: {
       type: String,
-      required: true,
-      unique: true,
+      // required: true,
+      // unique: true,
       trim: true,
       lowercase: true
     },
