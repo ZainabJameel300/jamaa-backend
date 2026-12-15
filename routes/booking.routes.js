@@ -1,17 +1,13 @@
 const router = require("express").Router();
 const verifyToken = require("../middleware/verifyToken");
 const bookingController = require("../controllers/booking.controller");
+const requireRole = require("../middleware/requireRole");
 
 router.post("/event/:eventId", verifyToken, bookingController.createBooking);
-
 router.get("/my-bookings", verifyToken, bookingController.getMyBookings);
-
-router.get("/event/:eventId", verifyToken, bookingController.getEventBookings);
-
+router.get("/event/:eventId", verifyToken,requireRole("organizer", "admin"), bookingController.getEventBookings);
 router.get("/:bookingId", verifyToken, bookingController.getBookingById);
-
 router.patch("/:bookingId/cancel", verifyToken, bookingController.cancelBooking);
-
-router.patch("/:bookingId/status", verifyToken, bookingController.updateBookingStatus);
+router.patch("/:bookingId/status", verifyToken,requireRole("organizer", "admin"), bookingController.updateBookingStatus);
 
 module.exports = router;
