@@ -4,8 +4,6 @@ const userSchema = new mongoose.Schema(
   {
     username: {
       type: String,
-      required: true,
-      unique: true,
       trim: true,
       lowercase: true
     },
@@ -15,11 +13,18 @@ const userSchema = new mongoose.Schema(
     },
     fullName: {
       type: String,
+<<<<<<< HEAD
       // required: true,
     },
     email: {
       type: String,
       // required: true,
+=======
+
+    },
+    email: {
+      type: String,
+>>>>>>> 5005382e5e4e632047c7bded6cca77135b1de9a7
       // unique: true,
       trim: true,
       lowercase: true
