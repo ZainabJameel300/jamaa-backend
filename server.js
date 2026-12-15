@@ -5,10 +5,12 @@ const dotenv = require("dotenv").config() //this allows me to use my .env values
 const morgan = require('morgan')
 const cors = require('cors')
 const connectToDB = require('./config/db.js')
-
+const dns = require("dns")
+dns.setServers(["8.8.8.8", "1.1.1.1"])
 
 // Routes Import
 const authRoutes = require('./routes/auth.routes')
+const questionRoutes = require('./routes/question.routes')
 
 
 // Middleware
@@ -24,7 +26,7 @@ app.use(morgan('dev'))
 
 // Routes
 app.use('/auth',authRoutes)
-
+app.use('/questions', questionRoutes)
 
 
 
