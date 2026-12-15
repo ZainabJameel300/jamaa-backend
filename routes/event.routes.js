@@ -1,7 +1,7 @@
 const router = require("express").Router();
 const verifyToken = require("../middleware/verifyToken");
 const eventController = require('../controllers/event.controller')
-const requireRole = require("../middleware/requireRole");
+const requireRole = require('../middleware/role.middleware');
 
 router.post('/',verifyToken,requireRole("organizer", "admin"),eventController.creatEvent)
 router.get('/',eventController.getAllEvents),

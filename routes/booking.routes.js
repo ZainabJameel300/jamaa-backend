@@ -1,7 +1,7 @@
 const router = require("express").Router();
 const verifyToken = require("../middleware/verifyToken");
 const bookingController = require("../controllers/booking.controller");
-const requireRole = require("../middleware/requireRole");
+const requireRole = require("../middleware/role.middleware");
 
 router.post("/event/:eventId", verifyToken, bookingController.createBooking);
 router.get("/my-bookings", verifyToken, bookingController.getMyBookings);
