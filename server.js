@@ -13,6 +13,7 @@ const authRoutes = require('./routes/auth.routes')
 const eventRoutes = require('./routes/event.routes.js')
 const categoryRoutes = require('./routes/category.routes.js')
 const bookingRoutes = require('./routes/booking.routes.js')
+const questionRoutes = require('./routes/question.routes')
 
 
 // Middleware
@@ -32,6 +33,7 @@ app.use('/event',eventRoutes)
 app.use('/category',categoryRoutes)
 app.use('/booking',bookingRoutes)
 
+app.use('/questions', questionRoutes)
 
 
 
