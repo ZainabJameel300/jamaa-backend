@@ -62,15 +62,12 @@ const eventSchema = new mongoose.Schema(
   location:{
     latitude:{
         type:Number,
-        required:true
     },
     longitude:{
        type:Number,
-       required:true 
     },
     address:{
         type:String,
-        required:true
     }
   },
   activity:[{

@@ -11,6 +11,9 @@ dns.setServers(["8.8.8.8", "1.1.1.1"])
 
 // Routes Import
 const authRoutes = require('./routes/auth.routes')
+const eventRoutes = require('./routes/event.routes.js')
+const categoryRoutes = require('./routes/category.routes.js')
+const bookingRoutes = require('./routes/booking.routes.js')
 const profileRoutes = require('./routes/profile.routes')
 const personalityRoutes = require('./routes/personality.routes')
 const questionRoutes = require('./routes/question.routes')
@@ -29,6 +32,10 @@ app.use(morgan('dev'))
 
 // Routes
 app.use('/auth',authRoutes)
+app.use('/event',eventRoutes)
+app.use('/category',categoryRoutes)
+app.use('/booking',bookingRoutes)
+
 app.use("/profile", profileRoutes)
 app.use("/personality", personalityRoutes)
 app.use('/questions', questionRoutes)

@@ -10,6 +10,10 @@ const bookingSchema = new mongoose.Schema(
       type:mongoose.Schema.Types.ObjectId,
       ref: 'Event'
     },
+    status:{
+      enum: ["Pending", "Approved", "Cancelled", "Rejected"],
+      default: "Pending"
+    }
   },
   { timestamps: true },
 );
