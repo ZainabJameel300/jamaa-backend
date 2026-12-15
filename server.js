@@ -12,6 +12,7 @@ dns.setServers(["8.8.8.8", "1.1.1.1"])
 // Routes Import
 const authRoutes = require('./routes/auth.routes')
 const profileRoutes = require('./routes/profile.routes')
+const personalityRoutes = require('./routes/personality.routes')
 
 
 // Middleware
@@ -28,7 +29,7 @@ app.use(morgan('dev'))
 // Routes
 app.use('/auth',authRoutes)
 app.use("/profile", profileRoutes)
-
+app.use("/personality", personalityRoutes)
 
 
 
