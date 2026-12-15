@@ -45,7 +45,7 @@ async function creatEvent(req,res){
 
 async function getAllEvents(req,res){
   try {
-    const allEvents = await Event.find();
+    const allEvents = await Event.find().populate('organizer');
     res.status(200).json(allEvents);
   } catch (err) {
     console.log(err);
