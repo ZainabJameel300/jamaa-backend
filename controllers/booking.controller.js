@@ -1,0 +1,222 @@
+const Booking  = require('../models/Event')
+
+async function createBooking(req, res) {
+  try {
+    const event = await Event.findById(req.params.eventId);
+
+    if (!event) {
+      return res.status(404).json({
+        message: "Event not found"
+      });
+    }
+
+    if (event.organizer.toString() === req.user._id.toString()) {
+      return res.status(400).json({
+        message: "You cannot book your own event"
+      });
+    }
+
+    const existingBooking = await Booking.findOne({
+      user: req.user._id,
+      event: event._id,
+      status: { $in: ["Pending", "Approved"] }
+    });
+
+    if (existingBooking) {
+      return res.status(409).json({
+        message: "You have already booked this event"
+      });
+    }
+
+    const bookingCount = await Booking.countDocuments({
+      event: event._id,
+      status: { $in: ["Pending", "Approved"] }
+    });
+
+    if (bookingCount >= event.capacity) {
+      return res.status(400).json({
+        message: "This event is fully booked"
+      });
+    }
+
+    const createdBooking = await Booking.create({
+      user: req.user._id,
+      event: event._id
+    });
+
+    res.status(201).json(createdBooking);
+
+  } catch (err) {
+    console.log(err);
+    res.status(500).json({ message: "Internal Server Error" });
+  }
+}
+
+async function getMyBookings(req, res) {
+  try {
+    const myBookings = await Booking.find({
+      user: req.user._id
+    })
+      .populate("event")
+      .sort({ createdAt: -1 });
+
+    res.status(200).json(myBookings);
+
+  } catch (err) {
+    console.log(err);
+    res.status(500).json({ message: "Internal Server Error" });
+  }
+}
+
+async function getBookingById(req, res) {
+  try {
+    const booking = await Booking.findById(req.params.bookingId)
+      .populate("event")
+      .populate("user", "fullName username profileImage");
+
+    if (!booking) {
+      return res.status(404).json({
+        message: "Booking not found"
+      });
+    }
+
+    if (!booking.event) {
+      return res.status(404).json({
+        message: "Event not found"
+      });
+    }
+
+    if (
+      booking.user?._id.toString() !== req.user._id.toString() &&
+      booking.event.organizer?.toString() !== req.user._id.toString()
+    ) {
+      return res.status(403).json({
+        message: "Unauthorized"
+      });
+    }
+
+    res.status(200).json(booking);
+
+  } catch (err) {
+    console.log(err);
+    res.status(500).json({ message: "Internal Server Error" });
+  }
+}
+
+async function cancelBooking(req, res) {
+  try {
+    const booking = await Booking.findById(req.params.bookingId);
+
+    if (!booking) {
+      return res.status(404).json({
+        message: "Booking not found"
+      });
+    }
+
+    if (booking.user.toString() !== req.user._id.toString()) {
+      return res.status(403).json({
+        message: "Unauthorized"
+      });
+    }
+
+    if (booking.status === "Cancelled" || booking.status === "Rejected") {
+      return res.status(400).json({
+        message: "This booking cannot be cancelled"
+      });
+    }
+
+    booking.status = "Cancelled";
+
+    await booking.save();
+
+    res.status(200).json(booking);
+
+  } catch (err) {
+    console.log(err);
+    res.status(500).json({ message: "Internal Server Error" });
+  }
+}
+
+async function getEventBookings(req, res) {
+  try {
+    const event = await Event.findById(req.params.eventId);
+
+    if (!event) {
+      return res.status(404).json({
+        message: "Event not found"
+      });
+    }
+
+    if (event.organizer.toString() !== req.user._id.toString()) {
+      return res.status(403).json({
+        message: "Unauthorized"
+      });
+    }
+
+    const bookings = await Booking.find({
+      event: event._id
+    })
+      .populate("user", "fullName username profileImage")
+      .sort({ createdAt: -1 });
+
+    res.status(200).json(bookings);
+
+  } catch (err) {
+    console.log(err);
+    res.status(500).json({ message: "Internal Server Error" });
+  }
+}
+
+async function updateBookingStatus(req, res) {
+  try {
+    const { status } = req.body;
+
+    const booking = await Booking.findById(req.params.bookingId)
+      .populate("event");
+
+    if (!booking || !booking.event) {
+      return res.status(404).json({
+        message: "Booking or event not found"
+      });
+    }
+
+    if (
+      booking.event.organizer.toString() !== req.user._id.toString()
+    ) {
+      return res.status(403).json({
+        message: "Unauthorized"
+      });
+    }
+
+    if (status !== "Approved" && status !== "Rejected") {
+      return res.status(400).json({
+        message: "Invalid booking status"
+      });
+    }
+
+    if (booking.status !== "Pending") {
+      return res.status(400).json({
+        message: "Only pending bookings can be updated"
+      });
+    }
+
+    booking.status = status;
+
+    await booking.save();
+
+    res.status(200).json(booking);
+
+  } catch (err) {
+    console.log(err);
+    res.status(500).json({ message: "Internal Server Error" });
+  }
+}
+
+module.exports = {
+  createBooking,
+  getMyBookings,
+  getBookingById,
+  cancelBooking,
+  getEventBookings,
+  updateBookingStatus
+};
