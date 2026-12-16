@@ -75,6 +75,10 @@ async function signIn(req, res) {
       user: {
         _id: user._id,
         email: user.email,
+        username: user.username,
+       fullName: user.fullName,
+       avatar: user.avatar,
+       role: user.role,
       },
     });
   } catch (err) {
@@ -97,9 +101,14 @@ async function verifyUser(req, res) {
     }
 
     return res.status(200).json({
-        _id: user._id,
-        email: user.email,
+      _id: user._id,
+      email: user.email,
+      username: user.username,
+      fullName: user.fullName,
+      avatar: user.avatar,
+      role: user.role,
     });
+
   } catch (err) {
     console.error(err);
 
