@@ -44,14 +44,34 @@ async function creatEvent(req,res){
   }
 }
 
-async function getAllEvents(req,res){
-  try {
-    const allEvents = await Event.find().populate('organizer').populate('category');
-    res.status(200).json(allEvents);
-  } catch (err) {
-    console.log(err);
-    res.status(500).json({ message: "Internal Server Error" });
-  }
+async function getAllEvents(req, res) {
+    try {
+        const filter = {};
+
+        if (req.query.search) {
+
+            const search = {
+                $regex: req.query.search.replace(/[.*+?^${}()|[\]\\]/g, "\\$&"),
+                $options: "i"
+            };
+
+            filter.$or = [
+                { title: search },
+                { descreption: search },
+                { "location.address": search }
+            ];
+        }
+
+        const allEvents = await Event.find(filter)
+            .populate('organizer')
+            .populate('category');
+
+        res.status(200).json(allEvents);
+
+    } catch (err) {
+        console.log(err);
+        res.status(500).json({ message: "Internal Server Error" });
+    }
 }
 
 async function getEventById(req,res) {
