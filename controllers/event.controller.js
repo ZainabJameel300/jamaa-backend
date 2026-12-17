@@ -51,7 +51,7 @@ async function getAllEvents(req, res) {
         if (req.query.search) {
 
             const search = {
-                $regex: req.query.search.replace(/[.*+?^${}()|[\]\\]/g, "\\$&"),
+                $regex: req.query.search,
                 $options: "i"
             };
 
