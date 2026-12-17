@@ -4,12 +4,12 @@ const jwt = require("jsonwebtoken");
 
 async function signUp(req, res) {
   try {
-    const { username, password , email, fullName } = req.body;
+    const { username, password, email, fullName } = req.body;
 
     // Validation
-    if (!username || !password || !email || !fullName) return res.status(400).json({message: "All fields are required.",});
-    if (password.length < 6) return res.status(400).json({message: "Password must be more than 6 characters",});
-    
+    if (!username || !password || !email || !fullName) return res.status(400).json({ message: "All fields are required.", });
+    if (password.length < 6) return res.status(400).json({ message: "Password must be more than 6 characters", });
+
     const user = await User.create({
       username,
       email,
@@ -76,9 +76,13 @@ async function signIn(req, res) {
         _id: user._id,
         email: user.email,
         username: user.username,
-       fullName: user.fullName,
-       avatar: user.avatar,
-       role: user.role,
+        fullName: user.fullName,
+        avatar: user.avatar,
+        role: user.role,
+        adventurous: user.adventurous,
+        social: user.social,
+        creative: user.creative,
+        energetic: user.energetic,
       },
     });
   } catch (err) {
@@ -107,6 +111,10 @@ async function verifyUser(req, res) {
       fullName: user.fullName,
       avatar: user.avatar,
       role: user.role,
+      adventurous: user.adventurous,
+      social: user.social,
+      creative: user.creative,
+      energetic: user.energetic,
     });
 
   } catch (err) {
