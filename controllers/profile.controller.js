@@ -1,4 +1,5 @@
 const User = require("../models/User");
+const cloudinary = require('../config/cloudinary')
 
 async function getProfileById(req, res) {
     try {
@@ -52,39 +53,61 @@ async function updateProfile(req, res) {
             });
         }
 
-        const updatedData = {
-            username: req.body.username,
-            fullName: req.body.fullName,
-            email: req.body.email,
-            bio: req.body.bio,
-            avatar: req.body.avatar,
-            adventurous: req.body.adventurous,
-            social: req.body.social,
-            creative: req.body.creative,
-            energetic: req.body.energetic
-        };
+        const foundUser = await User.findById(userId);
 
-        const user = await User.findByIdAndUpdate(
-            userId,
-            updatedData,
-            {
-                new: true,
-                runValidators: true
-            }
-        )
-
-        if (!user) {
+        if (!foundUser) {
             return res.status(404).json({
                 message: "User not found"
             });
         }
 
-        res.status(200).json(user);
+        let avatar = foundUser.avatar;
 
-    } catch (error) {
-        console.error(error);
+        if (req.file) {
+
+            const result = await cloudinary.uploader.upload(
+                `data:${req.file.mimetype};base64,${req.file.buffer.toString("base64")}`,
+                {
+                    folder: "jamaa/profiles",
+                    resource_type: "image"
+                }
+            );
+
+            avatar = result.secure_url;
+        }
+
+        const updatedData = {
+            username: req.body.username,
+            fullName: req.body.fullName,
+            bio: req.body.bio,
+            avatar: avatar
+        };
+
+        const updatedUser = await User.findByIdAndUpdate(
+            userId,
+            updatedData,
+            { new: true, runValidators: true }
+        ).select("-hashedPassword");
+
+        res.status(200).json(updatedUser);
+
+    } catch (err) {
+        console.log(err);
+
+        if (err.code === 11000) {
+            return res.status(400).json({
+                message: "Username is already taken"
+            });
+        }
+
+        if (err.name === "ValidationError") {
+            return res.status(400).json({
+                message: err.message
+            });
+        }
+
         res.status(500).json({
-            message: "Internal server error"
+            message: "Unable to update profile"
         });
     }
 }
