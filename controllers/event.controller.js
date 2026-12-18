@@ -46,7 +46,13 @@ async function creatEvent(req,res){
 
 async function getAllEvents(req, res) {
     try {
+
+        const category = req.query.category
         const filter = {};
+
+        if(category){
+          filter.category = category
+        }
 
         if (req.query.search) {
 
