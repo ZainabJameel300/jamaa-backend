@@ -1,4 +1,5 @@
-const Booking  = require('../models/Event')
+const Booking  = require('../models/Booking')
+const Event = require("../models/Event")
 
 async function createBooking(req, res) {
   try {
@@ -40,9 +41,10 @@ async function createBooking(req, res) {
     }
 
     const createdBooking = await Booking.create({
-      user: req.user._id,
-      event: event._id
-    });
+    user: req.user._id,
+    event: event._id,
+    status: event.isPublic ? "Approved" : "Pending"
+});
 
     res.status(201).json(createdBooking);
 
@@ -72,7 +74,7 @@ async function getBookingById(req, res) {
   try {
     const booking = await Booking.findById(req.params.bookingId)
       .populate("event")
-      .populate("user", "fullName username profileImage");
+      .populate("user", "fullName username avatar");
 
     if (!booking) {
       return res.status(404).json({
@@ -212,11 +214,39 @@ async function updateBookingStatus(req, res) {
   }
 }
 
+async function getEventRequests(req, res) {
+    try {
+
+        const myEvents = await Event.find({
+            organizer: req.user._id
+        });
+
+        const eventIds = myEvents.map(event => event._id);
+
+        const requests = await Booking.find({
+            event: { $in: eventIds },
+            status: "Pending"
+        })
+        .populate("user", "fullName username avatar")
+        .populate("event")
+        .sort({ createdAt: -1 });
+
+        res.status(200).json(requests);
+
+    } catch (err) {
+        console.log(err);
+        res.status(500).json({
+            message: "Internal Server Error"
+        });
+    }
+}
+
 module.exports = {
   createBooking,
   getMyBookings,
   getBookingById,
   cancelBooking,
   getEventBookings,
-  updateBookingStatus
+  updateBookingStatus,
+  getEventRequests,
 };
