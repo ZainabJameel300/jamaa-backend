@@ -73,9 +73,14 @@ async function getMyBookings(req, res) {
 async function getBookingById(req, res) {
   try {
     const booking = await Booking.findById(req.params.bookingId)
-      .populate("event")
-      .populate("user", "fullName username avatar");
-
+      .populate({
+        path: "event",
+        populate:[
+          {path: "organizer", select: "fullName username avatar bio"},
+          {path: "category"}
+        ]
+      })
+      .populate("user","fullName username avatar")
     if (!booking) {
       return res.status(404).json({
         message: "Booking not found"
@@ -90,7 +95,7 @@ async function getBookingById(req, res) {
 
     if (
       booking.user?._id.toString() !== req.user._id.toString() &&
-      booking.event.organizer?.toString() !== req.user._id.toString()
+      booking.event.organizer?._id.toString() !== req.user._id.toString()
     ) {
       return res.status(403).json({
         message: "Unauthorized"
