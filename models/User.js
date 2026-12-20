@@ -62,6 +62,10 @@ const userSchema = new mongoose.Schema(
       max: 100,
       default: 50
     },
+    personalityTestCompletedAt: {
+      type: Date,
+      default: null
+    },
   },
   { timestamps: true },
 );
