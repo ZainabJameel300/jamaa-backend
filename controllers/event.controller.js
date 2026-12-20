@@ -1,7 +1,4 @@
 const Event = require('../models/Event')
-const User = require('../models/User')
-
-
 async function creatEvent(req,res){
   try {
     const { title, descreption, capacity, isPublic, 
@@ -26,8 +23,10 @@ async function creatEvent(req,res){
       social:social,
       creative:creative,
       energetic:energetic,
-      latitude:req.body.latitude,
-      longitude:req.body.longitude
+      location: {
+        latitude: req.body.latitude,
+        longitude: req.body.longitude,
+      }
     });
     res.status(201).json(createdEvent);
   } catch (err) {
@@ -47,7 +46,8 @@ async function creatEvent(req,res){
 
 async function getAllEvents(req,res){
   try {
-    const allEvents = await Event.find().populate('organizer');
+    const allEvents = await Event.find({ isPublic: { $ne: false } })
+      .populate('organizer', 'username fullName bio avatar');
     res.status(200).json(allEvents);
   } catch (err) {
     console.log(err);
@@ -103,8 +103,10 @@ async function updateEvent(req,res){
       social:social,
       creative:creative,
       energetic:energetic,
-      latitude:req.body.latitude,
-      longitude:req.body.longitude
+      location: {
+        latitude: req.body.latitude,
+        longitude: req.body.longitude,
+      }
       },
       { returnDocument: "after", runValidators: true },
     );
