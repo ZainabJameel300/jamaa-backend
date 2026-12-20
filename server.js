@@ -17,7 +17,7 @@ const bookingRoutes = require('./routes/booking.routes.js')
 const profileRoutes = require('./routes/profile.routes')
 const personalityRoutes = require('./routes/personality.routes')
 const questionRoutes = require('./routes/question.routes')
-
+const adminRoutes = require('./routes/admin.routes')
 
 // Middleware
 app.use(
@@ -39,6 +39,7 @@ app.use('/booking',bookingRoutes)
 app.use("/profile", profileRoutes)
 app.use("/personality", personalityRoutes)
 app.use('/questions', questionRoutes)
+app.use('/admin', adminRoutes)
 
 
 
