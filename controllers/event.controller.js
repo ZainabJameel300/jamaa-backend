@@ -1,7 +1,4 @@
 const Event = require('../models/Event')
-const User = require('../models/User')
-
-
 async function creatEvent(req,res){
   try {
     const { title, descreption, capacity, isPublic, 
@@ -26,7 +23,11 @@ async function creatEvent(req,res){
       adventurous:adventurous,
       social:social,
       creative:creative,
-      energetic:energetic
+      energetic:energetic,
+      location: {
+        latitude: req.body.latitude,
+        longitude: req.body.longitude,
+      }
     });
     res.status(201).json(createdEvent);
   } catch (err) {
@@ -127,7 +128,11 @@ async function updateEvent(req,res){
       adventurous:adventurous,
       social:social,
       creative:creative,
-      energetic:energetic
+      energetic:energetic,
+      location: {
+        latitude: req.body.latitude,
+        longitude: req.body.longitude,
+      }
       },
       { returnDocument: "after", runValidators: true },
     );
