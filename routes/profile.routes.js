@@ -6,5 +6,6 @@ const upload = require ('../middleware/upload')
 router.get("/:userId",verifyToken,profileController.getProfileById);
 
 router.put("/:userId",verifyToken, upload.single('avatar'), profileController.updateProfile);
+router.patch("/personality", verifyToken, profileController.savePersonalityScores);
 
 module.exports = router;

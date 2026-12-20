@@ -83,6 +83,7 @@ async function signIn(req, res) {
         social: user.social,
         creative: user.creative,
         energetic: user.energetic,
+        personalityTestCompletedAt: user.personalityTestCompletedAt,
       },
     });
   } catch (err) {
@@ -115,6 +116,7 @@ async function verifyUser(req, res) {
       social: user.social,
       creative: user.creative,
       energetic: user.energetic,
+      personalityTestCompletedAt: user.personalityTestCompletedAt,
     });
 
   } catch (err) {
