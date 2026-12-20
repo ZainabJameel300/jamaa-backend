@@ -11,7 +11,7 @@ const bookingSchema = new mongoose.Schema(
       ref: 'Event'
     },
     status:{
-      type:String,
+      type: String,
       enum: ["Pending", "Approved", "Cancelled", "Rejected"],
       default: "Pending"
     }
