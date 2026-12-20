@@ -6,7 +6,7 @@ async function creatEvent(req,res){
   try {
     const { title, descreption, capacity, isPublic, 
         isPaid,image,category,startDate,endDate,startTime,endTime,
-        price,activity,adventurous,social,creative,energetic } = req.body; // destructures the req.body
+        price, location,activity,adventurous,social,creative,energetic } = req.body; // destructures the req.body
     const createdEvent = await Event.create({
       title:title,
       descreption:descreption,
@@ -21,6 +21,7 @@ async function creatEvent(req,res){
       startTime: startTime,
       endTime: endTime,
       price:price,
+      location:location,
       activity:activity,
       adventurous:adventurous,
       social:social,
@@ -43,14 +44,40 @@ async function creatEvent(req,res){
   }
 }
 
-async function getAllEvents(req,res){
-  try {
-    const allEvents = await Event.find().populate('organizer');
-    res.status(200).json(allEvents);
-  } catch (err) {
-    console.log(err);
-    res.status(500).json({ message: "Internal Server Error" });
-  }
+async function getAllEvents(req, res) {
+    try {
+
+        const category = req.query.category
+        const filter = {};
+
+        if(category){
+          filter.category = category
+        }
+
+        if (req.query.search) {
+
+            const search = {
+                $regex: req.query.search,
+                $options: "i"
+            };
+
+            filter.$or = [
+                { title: search },
+                { descreption: search },
+                { "location.address": search }
+            ];
+        }
+
+        const allEvents = await Event.find(filter)
+            .populate('organizer')
+            .populate('category');
+
+        res.status(200).json(allEvents);
+
+    } catch (err) {
+        console.log(err);
+        res.status(500).json({ message: "Internal Server Error" });
+    }
 }
 
 async function getEventById(req,res) {
