@@ -48,8 +48,12 @@ async function creatEvent(req,res){
 async function getAllEvents(req, res) {
     try {
 
+      const today = new Date();
+      today.setHours(0,0,0,0)
         const category = req.query.category
-        const filter = {};
+        const filter = {
+          endDate:{$gte: today}
+        };
 
         if(category){
           filter.category = category
