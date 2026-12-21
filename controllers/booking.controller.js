@@ -1,5 +1,7 @@
 const Booking  = require('../models/Booking')
 const Event = require("../models/Event")
+const QRCode = require('qrcode')
+const crypto = require("crypto");
 
 async function createBooking(req, res) {
   try {
@@ -246,6 +248,44 @@ async function getEventRequests(req, res) {
     }
 }
 
+async function getBookingQRCode(req, res) {
+    try {
+        const booking = await Booking.findOne({
+            _id: req.params.bookingId,
+            user: req.user._id
+        });
+
+        if (!booking) {
+            return res.status(404).json({
+                message: "Booking not found"
+            });
+        }
+
+        if (booking.status !== "Approved") {
+            return res.status(400).json({
+                message: "Booking is not approved"
+            });
+        }
+
+        // This is to handle old bookings
+        if (booking.$isDefault("qrToken") || !booking.qrToken) {
+            booking.qrToken = crypto.randomUUID();
+            await booking.save();
+        }
+
+        const qrCode = await QRCode.toDataURL(booking.qrToken);
+
+        res.status(200).json({ qrCode });
+
+    } catch (err) {
+        console.log(err);
+
+        res.status(500).json({
+            message: "Internal Server Error"
+        });
+    }
+}
+
 module.exports = {
   createBooking,
   getMyBookings,
@@ -254,4 +294,5 @@ module.exports = {
   getEventBookings,
   updateBookingStatus,
   getEventRequests,
+  getBookingQRCode
 };
