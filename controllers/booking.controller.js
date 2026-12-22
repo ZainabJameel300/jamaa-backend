@@ -62,7 +62,23 @@ async function getMyBookings(req, res) {
       .populate("event")
       .sort({ createdAt: -1 });
 
-    res.status(200).json(myBookings);
+    const seenEvents = new Set();
+    const recentBookings = myBookings.filter((booking) => {
+      const eventId = booking.event?._id?.toString();
+
+      if (!eventId) {
+        return true;
+      }
+
+      if (seenEvents.has(eventId)) {
+        return false;
+      }
+
+      seenEvents.add(eventId);
+      return true;
+    });
+
+    res.status(200).json(recentBookings);
 
   } catch (err) {
     console.log(err);
