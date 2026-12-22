@@ -88,13 +88,15 @@ async function startServer() {
         noOverlap: true
     });
 
-
-    app.listen(PORT, () => {
     httpServer.listen(PORT, () => {
         console.log(`App is running on port ${PORT}`);
     });
 }
-startServer();
+
+startServer().catch((error) => {
+    console.error("Failed to start server:", error);
+    process.exit(1);
+});
 
 
 ///////////////////////////////////////////////////////////////
