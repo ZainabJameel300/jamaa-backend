@@ -112,8 +112,8 @@ async function updateEvent(req,res){
     const { title, descreption, capacity, isPublic, 
         isPaid,image,category,startDate,endDate,startTime,endTime,
         price,activity,adventurous,social,creative,energetic } = req.body;
-    const updatedEvent = await Event.findByIdAndUpdate(
-      req.params.eventId,
+    const updatedEvent = await Event.findOneAndUpdate(
+      { _id: req.params.eventId, organizer: req.user._id },
       {
       title:title,
       descreption:descreption,
@@ -121,7 +121,6 @@ async function updateEvent(req,res){
       isPublic:isPublic,
       isPaid:isPaid,
       image:image,
-      organizer: req.user._id,
       category:category,
       startDate:startDate,
       endDate:endDate,
@@ -162,7 +161,10 @@ async function updateEvent(req,res){
 
 async function deleteEvent(req,res){
   try {
-    const deletedEvent = await Event.findByIdAndDelete(req.params.eventId);
+    const deletedEvent = await Event.findOneAndDelete({
+      _id: req.params.eventId,
+      organizer: req.user._id
+    });
     if (!deletedEvent) {
       return res.status(404).json({ message: "Event Not Found" });
     }
