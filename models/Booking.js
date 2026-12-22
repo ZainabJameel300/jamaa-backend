@@ -1,4 +1,5 @@
 const mongoose = require("mongoose");
+const crypto = require('crypto')
 
 const bookingSchema = new mongoose.Schema(
   {
@@ -26,7 +27,16 @@ const bookingSchema = new mongoose.Schema(
     },
     paymentAmount: {
       type: Number
-    }
+    },
+    qrToken:{
+      type:String,
+      unique: true,
+      default: ()=> crypto.randomUUID()
+    },
+    reminderSent: {
+    type: Boolean,
+    default: false
+}
   },
   { timestamps: true },
 );

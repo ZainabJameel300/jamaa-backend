@@ -6,6 +6,8 @@ const dotenv = require("dotenv").config() //this allows me to use my .env values
 const morgan = require('morgan')
 const cors = require('cors')
 const connectToDB = require('./config/db.js')
+const cron = require("node-cron");
+const sendEventReminders = require("./utils/sendEventReminders");
 const verifyToken = require('./middleware/verifyToken')
 const Chat = require('./models/chat')
 const Room = require('./models/room')
@@ -72,11 +74,29 @@ async function startServer() {
     const PORT = process.env.PORT || 3000;
     await connectToDB();
 
+
+    // Schedule automatic event reminder emails
+    // Reference: https://www.nodecron.com/scheduling-options.html
+    cron.schedule("* * * * *", async () => {
+
+        console.log("Checking for event reminders...");
+
+        await sendEventReminders();
+
+    }, {
+        timezone: "Asia/Bahrain",
+        noOverlap: true
+    });
+
     httpServer.listen(PORT, () => {
         console.log(`App is running on port ${PORT}`);
     });
 }
-startServer();
+
+startServer().catch((error) => {
+    console.error("Failed to start server:", error);
+    process.exit(1);
+});
 
 
 ///////////////////////////////////////////////////////////////
