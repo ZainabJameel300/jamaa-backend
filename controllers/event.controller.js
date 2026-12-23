@@ -1,16 +1,29 @@
 const Event = require('../models/Event')
+const cloudinary = require('../config/cloudinary');
 async function creatEvent(req,res){
   try {
     const { title, descreption, capacity, isPublic, 
         isPaid,image,category,startDate,endDate,startTime,endTime,
         price, location,activity,adventurous,social,creative,energetic } = req.body; // destructures the req.body
+        let imageUrl = "";
+
+if (req.file) {
+    const result = await cloudinary.uploader.upload(
+        `data:${req.file.mimetype};base64,${req.file.buffer.toString("base64")}`,
+        {
+            folder: "jamaa/events"
+        }
+    );
+
+    imageUrl = result.secure_url;
+}
     const createdEvent = await Event.create({
       title:title,
       descreption:descreption,
       capacity:capacity,
       isPublic:isPublic,
       isPaid:isPaid,
-      image:image,
+      image:imageUrl,
       organizer: req.user._id,
       category:category,
       startDate:startDate,
