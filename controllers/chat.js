@@ -6,7 +6,9 @@ const Booking = require("../models/Booking");
 
 const formatMessage = (message) => ({
   id: message._id.toString(),
-  username: message.author.username,
+  userId: message.author?._id?.toString(),
+  fullName: message.author?.fullName || "User",
+  avatar: message.author?.avatar || "",
   text: message.text,
   createdAt: message.createdAt,
 });
@@ -25,7 +27,7 @@ async function getRoomMessages(req, res, next) {
 
     const messages = await Chat.find({ _id: { $in: room.chats } })
       .sort({ createdAt: 1 })
-      .populate("author", "username");
+      .populate("author", "fullName avatar");
     res.status(200).json(messages.map(formatMessage));
   } catch (error) {
     next(error);
@@ -59,7 +61,7 @@ async function createMessage(req, res, next) {
     room.chats.push(newMessage._id);
     await room.save();
 
-    const populatedMessage = await newMessage.populate("author", "username");
+    const populatedMessage = await newMessage.populate("author", "fullName avatar");
     const response = formatMessage(populatedMessage);
 
     req.app.get("io").to(roomId).emit("chat message", response);

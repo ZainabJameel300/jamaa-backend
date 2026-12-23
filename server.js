@@ -115,7 +115,7 @@ io.use(async (socket, next) => {
             return next(new Error('Authentication failed'))
         }
 
-        const user = await User.findById(userId).select('_id username')
+        const user = await User.findById(userId).select('_id fullName avatar')
 
         if (!user) {
             return next(new Error('Authentication failed'))
@@ -183,10 +183,12 @@ io.on('connection', (socket) => {
             room.chats.push(message._id)
             await room.save()
 
-            const savedMessage = await message.populate('author', 'username')
+            const savedMessage = await message.populate('author', 'fullName avatar')
             const response = {
                 id: savedMessage._id.toString(),
-                username: savedMessage.author.username,
+                userId: savedMessage.author._id.toString(),
+                fullName: savedMessage.author.fullName || 'User',
+                avatar: savedMessage.author.avatar || '',
                 text: savedMessage.text,
                 createdAt: savedMessage.createdAt,
             }
