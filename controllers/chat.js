@@ -1,6 +1,8 @@
 const mongoose = require("mongoose");
 const Chat = require("../models/chat");
 const Room = require("../models/room");
+const Event = require("../models/Event");
+const Booking = require("../models/Booking");
 
 const formatMessage = (message) => ({
   id: message._id.toString(),
@@ -68,4 +70,58 @@ async function createMessage(req, res, next) {
   }
 }
 
-module.exports = { getRoomMessages, createMessage };
+async function getOrCreateRoom(req, res, next) {
+    try {
+        const { eventId } = req.params;
+
+        if (!mongoose.Types.ObjectId.isValid(eventId)) {
+            return res.status(400).json({
+                message: "Invalid event ID."
+            });
+        }
+
+        const event = await Event.findById(eventId);
+
+        if (!event) {
+            return res.status(404).json({
+                message: "Event not found."
+            });
+        }
+
+        const isOrganizer =
+            event.organizer.toString() === req.user._id.toString();
+
+        const booking = await Booking.findOne({
+            event: eventId,
+            user: req.user._id,
+            status: "Approved"
+        });
+
+        if (!isOrganizer && !booking) {
+            return res.status(403).json({
+                message: "You are not authorized to join this chat."
+            });
+        }
+
+        const room = await Room.findOneAndUpdate(
+            { event: eventId },
+            {
+                $setOnInsert: {
+                    event: eventId,
+                    chats: []
+                }
+            },
+            {
+                upsert: true,
+                new: true
+            }
+        );
+
+        res.status(200).json(room);
+
+    } catch (error) {
+        next(error);
+    }
+}
+
+module.exports = { getRoomMessages, createMessage,getOrCreateRoom };
