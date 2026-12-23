@@ -68,6 +68,7 @@ app.use('/analysis', analysisRoutes)
 
 app.get('/chat/:roomId', verifyToken, chatCtrl.getRoomMessages)
 app.post('/chat/:roomId', verifyToken, chatCtrl.createMessage)
+app.post('/chat/room/:eventId',verifyToken,chatCtrl.getOrCreateRoom)
 
 
 

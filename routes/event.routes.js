@@ -2,8 +2,9 @@ const router = require("express").Router();
 const verifyToken = require("../middleware/verifyToken");
 const eventController = require('../controllers/event.controller')
 const requireRole = require('../middleware/role.middleware');
+const upload = require('../middleware/upload');
 
-router.post('/',verifyToken,requireRole("organizer", "admin"),eventController.creatEvent)
+router.post('/',verifyToken,requireRole("organizer", "admin"),upload.single("image"),eventController.creatEvent)
 router.get('/',eventController.getAllEvents),
 router.get('/my-events',verifyToken,requireRole("organizer", "admin"),eventController.getMyEvents),
 router.get('/:eventId',verifyToken,eventController.getEventById),
