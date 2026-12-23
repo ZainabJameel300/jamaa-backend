@@ -41,6 +41,7 @@ const profileRoutes = require('./routes/profile.routes')
 const personalityRoutes = require('./routes/personality.routes')
 const questionRoutes = require('./routes/question.routes')
 const adminRoutes = require('./routes/admin.routes')
+const analysisRoutes = require('./routes/analysis.routes')
 
 // Middleware
 app.use(
@@ -63,6 +64,7 @@ app.use("/profile", profileRoutes)
 app.use("/personality", personalityRoutes)
 app.use('/questions', questionRoutes)
 app.use('/admin', adminRoutes)
+app.use('/analysis', analysisRoutes)
 
 app.get('/chat/:roomId', verifyToken, chatCtrl.getRoomMessages)
 app.post('/chat/:roomId', verifyToken, chatCtrl.createMessage)
@@ -113,7 +115,7 @@ io.use(async (socket, next) => {
             return next(new Error('Authentication failed'))
         }
 
-        const user = await User.findById(userId).select('_id username')
+        const user = await User.findById(userId).select('_id fullName avatar')
 
         if (!user) {
             return next(new Error('Authentication failed'))
@@ -181,10 +183,12 @@ io.on('connection', (socket) => {
             room.chats.push(message._id)
             await room.save()
 
-            const savedMessage = await message.populate('author', 'username')
+            const savedMessage = await message.populate('author', 'fullName avatar')
             const response = {
                 id: savedMessage._id.toString(),
-                username: savedMessage.author.username,
+                userId: savedMessage.author._id.toString(),
+                fullName: savedMessage.author.fullName || 'User',
+                avatar: savedMessage.author.avatar || '',
                 text: savedMessage.text,
                 createdAt: savedMessage.createdAt,
             }

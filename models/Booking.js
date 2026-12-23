@@ -13,8 +13,20 @@ const bookingSchema = new mongoose.Schema(
     },
     status:{
       type: String,
-      enum: ["Pending", "Approved", "Cancelled", "Rejected"],
+      enum: ["Pending", "Approved", "Payment Pending", "Cancelled", "Rejected"],
       default: "Pending"
+    },
+    paymentStatus: {
+      type: String,
+      enum: ["Not Required", "Pending", "Paid", "Failed"],
+      default: "Not Required"
+    },
+    paymentTrackId: {
+      type: String,
+      select: false
+    },
+    paymentAmount: {
+      type: Number
     },
     qrToken:{
       type:String,
