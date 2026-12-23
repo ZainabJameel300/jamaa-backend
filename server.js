@@ -41,6 +41,7 @@ const profileRoutes = require('./routes/profile.routes')
 const personalityRoutes = require('./routes/personality.routes')
 const questionRoutes = require('./routes/question.routes')
 const adminRoutes = require('./routes/admin.routes')
+const analysisRoutes = require('./routes/analysis.routes')
 
 // Middleware
 app.use(
@@ -63,6 +64,7 @@ app.use("/profile", profileRoutes)
 app.use("/personality", personalityRoutes)
 app.use('/questions', questionRoutes)
 app.use('/admin', adminRoutes)
+app.use('/analysis', analysisRoutes)
 
 app.get('/chat/:roomId', verifyToken, chatCtrl.getRoomMessages)
 app.post('/chat/:roomId', verifyToken, chatCtrl.createMessage)
